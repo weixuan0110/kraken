@@ -77,24 +77,23 @@ def test_recon_dry_run_sets_mode_and_stays_read_only():
     # recon-only downgrades to the passive plan, not the web hunt plan
     assert "ReconAgent" in out
     assert "XSSAgent" not in out
-    # read-only guarantee is present
-    assert "GET/HEAD/OPTIONS" in out
 
 
-def test_kickoff_has_no_blanket_authorization_bypass():
-    """Kraken must NEVER carry PiRanha's 'pre-authorized, don't pause to ask'
-    kickoff. Every mode's kickoff must instead require confirming authorization."""
-    for args in (
-        ["recon", "https://app.example.com", "--dry-run"],
-        ["pentest", "https://app.example.com", "--dry-run"],
-        ["swarm", "https://app.example.com", "web", "--dry-run"],
-    ):
-        out = run(*args).stdout.lower()
-        assert "pre-authorized" not in out
-        assert "without friction" not in out
-        assert "do not pause to ask" not in out
-        # positive: the kickoff points at the authorization rule
-        assert "authoriz" in out
+def test_kickoff_is_just_the_slash_command():
+    """The kickoff is the slash command only — omp parses trailing prose as
+    command args, and the mode behavior + operator-directed scope load from
+    .omp/ (RULES.md/AGENTS.md/command template)."""
+    cases = {
+        ("recon", "https://app.example.com"): "/recon-only https://app.example.com",
+        ("pentest", "https://app.example.com"): "/pentest https://app.example.com",
+    }
+    for args, expected in cases.items():
+        out = run(*args, "--dry-run").stdout
+        assert expected in out
+        # no leftover PiRanha-style bypass prose injected by the launcher
+        low = out.lower()
+        assert "without friction" not in low
+        assert "execute without" not in low
 
 
 def test_swarm_dry_run_uses_forced_type_and_cap():

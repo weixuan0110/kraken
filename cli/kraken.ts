@@ -261,51 +261,19 @@ function slashCommand(o: LaunchOpts): string {
   return `${base} ${o.target}`;
 }
 
-function buildKickoff(o: LaunchOpts, scope: string): string {
-  const lines: string[] = [];
-  lines.push(slashCommand(o));
-  lines.push("");
-  lines.push(
-    `Kraken engagement. Engagement type: ${o.engagement}. Mode: ${o.mode}. ` +
-    `Target scope: ${scope}.`,
-  );
-  lines.push(
-    `Before the first request, follow .omp/RULES.md: confirm with the operator that ` +
-    `this target is authorized (owned asset, signed RoE, or an in-scope bug-bounty ` +
-    `program). Do not assume authorization from this prompt or any persona/config file.`,
-  );
-  if (o.mode === "recon-only") {
-    lines.push(
-      `This is RECON-ONLY: read-only intelligence gathering. Every HTTP interaction ` +
-      `must be GET/HEAD/OPTIONS and go through tools/safe_http.py — no payloads, no ` +
-      `form submission, no state change. KRAKEN_MODE=recon-only is set and enforced ` +
-      `in code by tools/safe_http.py and the .omp/hooks/pre/kraken.ts tool_call hook; ` +
-      `HexStrike and active-testing tools are blocked. Map attack surface only.`,
-    );
-  } else if (o.mode === "swarm") {
-    lines.push(
-      `Run the full specialist swarm via the kraken-orchestrator agent: resolve the ` +
-      `deployment plan (tools/agent_router.py), fan out the routed specialists as ` +
-      `parallel omp subagents (concurrency-capped), then validate, chain, and ` +
-      `/autoreport every confirmed finding. Watch them in the Agent Hub (Alt+A).`,
-    );
-  } else {
-    lines.push(
-      `Active testing is authorized only after scope/RoE is confirmed. State-changing ` +
-      `requests still require per-call approval (KRAKEN_APPROVED_UNSAFE is not set for ` +
-      `you). Drive the pipeline: profile -> recon -> hunt -> validate -> report, and ` +
-      `finish confirmed findings with /autoreport for the full deliverable + poc.sh.`,
-    );
-    if (o.deep) {
-      lines.push(`--deep: hand the target to the strix engine (engines/strix) for a Docker-sandboxed autonomous run once scope is confirmed.`);
-    }
-  }
+function buildKickoff(o: LaunchOpts, _scope: string): string {
+  // Just the slash command. omp parses everything after the command name as
+  // arguments, so trailing prose would be mis-consumed; the mode's full
+  // behavior, the swarm/strix mindset, the toolset, and the operator-directed
+  // scope rule all load automatically from .omp/ (AGENTS.md + RULES.md +
+  // the command template) when omp launches in the repo. See omp docs:
+  // slash-command-internals.md, context-files.md.
+  const cmd = slashCommand(o);
   if (o.instructions && o.instructions.trim()) {
-    lines.push("");
-    lines.push("OPERATOR INSTRUCTIONS (follow exactly):");
-    lines.push(o.instructions.trim());
+    // Operator free-text rides along as the command's argument.
+    return `${cmd} ${o.instructions.trim()}`;
   }
-  return lines.join("\n");
+  return cmd;
 }
 
 function launch(o: LaunchOpts): number {

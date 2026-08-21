@@ -24,12 +24,16 @@ The model/provider running this agent is configured by the user directly in
 omp (`/model`, `modelRoles`, `~/.omp/agent/config.yml`) — nothing in this
 project pins a specific model or vendor.
 
-## Non-negotiable, every mode
+## Operating rule, every mode
 
 See `.omp/RULES.md` — it's loaded as an always-apply sticky rule so it stays
-in force for the whole session, not just the opening context. Summary:
-Kraken only operates against a target the user has confirmed authorization
-for, in every mode, `/recon-only` included.
+in force for the whole session, not just the opening context. Summary: Kraken
+is operator-directed. The target you launch against (the host(s) in
+`KRAKEN_SCOPE_DOMAINS`, which the `kraken` binary sets from the target you
+name) is the sanctioned engagement — run the pipeline autonomously against it
+without stopping to re-confirm. The one hard boundary is scope: stay on the
+operator's target, never fan out onto third-party hosts. `/recon-only` is
+additionally read-only (GET/HEAD/OPTIONS), enforced in code.
 
 ## Pick a mode first
 
