@@ -1,0 +1,40 @@
+{
+  "$schema": "https://raw.githubusercontent.com/can1357/oh-my-pi/main/packages/coding-agent/src/config/mcp-schema.json",
+  "mcpServers": {
+    "burp": {
+      "type": "stdio",
+      "command": "java",
+      "args": ["-jar", "burp-mcp-server.jar"],
+      "env": {
+        "BURP_API_URL": "http://localhost:1337",
+        "BURP_API_KEY": "${BURP_API_KEY}"
+      },
+      "enabled": false
+    },
+    "caido": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "@caido/mcp-server"],
+      "env": {
+        "CAIDO_API_KEY": "${CAIDO_API_KEY}",
+        "CAIDO_URL": "${CAIDO_URL}"
+      },
+      "enabled": false
+    },
+    "hackerone": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["mcp/hackerone-mcp/server.py"],
+      "env": {},
+      "enabled": true
+    },
+    "hexstrike": {
+      "type": "stdio",
+      "command": "python3",
+      "args": ["../hexstrike/hexstrike_mcp.py", "--server", "${HEXSTRIKE_SERVER:-http://127.0.0.1:8888}"],
+      "description": "HexStrike AI v6.0 — 150+ security tools (nmap, nuclei, sqlmap, ffuf, metasploit, cloud/k8s/binary tooling). Requires the HexStrike Flask server running separately (see engines/hexstrike/README.md). ACTIVE-TESTING ONLY — the recon-only hook blocks it.",
+      "timeout": 300000,
+      "enabled": false
+    }
+  }
+}
